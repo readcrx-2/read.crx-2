@@ -940,7 +940,7 @@ export default (ThreadContent = (function () {
         let tmp = res.other
           //be
           .replace(
-            /<\/div><div class="be[^>]*?"><a href="(https?:\/\/be\.(?:[25]ch\.net|5ch\.io)\/user\/\d+?)"[^>]*>(.*?)<\/a>/,
+            /(?:<\/div><div|<span) class="be[^>]*?"><a href="(https?:\/\/be\.(?:[25]ch\.net|5ch\.io)\/user\/\d+?)"[^>]*>(.*?)<\/a>(?:<\/span>)?/,
             '<a class="beid" href="$1" target="_blank">$2</a>',
           )
           //タグ除去

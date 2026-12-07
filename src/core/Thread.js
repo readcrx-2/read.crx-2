@@ -149,7 +149,11 @@ export default class Thread {
                   +cache.resLength,
                 );
                 // 新しいレスがない場合は最後のレスのみ表示されるのでその場合はキャッシュを送る
-                if (readcgiVer < 6 && threadResponse.res.length === 1) {
+                if (!threadResponse) {
+                  throw { response };
+                } else if (
+                  threadResponse.res.length === (readcgiVer >= 6 ? 0 : 1)
+                ) {
                   noChangeFlg = true;
                   thread = threadCache;
                 } else {
@@ -248,14 +252,11 @@ export default class Thread {
           cache.lastUpdated = Date.now();
 
           if (isHtml) {
-            const readcgiPlace = response.body.indexOf(
-              '<div class="footer push">read.cgi ver ',
+            const readcgiMatch = response.body.match(
+              /(?:<div class="footer push">|<footer[^<>]*><br>)read\.cgi ver (\d+)/,
             );
-            if (readcgiPlace !== -1) {
-              readcgiVer = parseInt(
-                response.body.substr(readcgiPlace + 38, 2),
-                10,
-              );
+            if (readcgiMatch) {
+              readcgiVer = parseInt(readcgiMatch[1], 10);
             } else {
               readcgiVer = 5;
             }
@@ -478,7 +479,7 @@ URLが間違っているか過去ログに移動せずに削除されていま�
         if (app.config.get("format_2chnet") === "dat") {
           return Thread._parseCh(text);
         } else {
-          return Thread._parseNet(text);
+          return Thread._parseNet(text, resLength);
         }
       case "bbspink.com":
         return Thread._parsePink(text, resLength);
@@ -494,7 +495,7 @@ URLが間違っているか過去ログに移動せずに削除されていま�
   @param {String} text
   @return {null|Object}
   */
-  static _parseNet(text) {
+  static _parseNet(text, resLength) {
     // name, mail, other, message, thread_title
     let titleReg = /<h1 [^<>]*>(.*)\n?<\/h1>/;
     let reg, separator;
@@ -524,7 +525,7 @@ URLが間違っているか過去ログに移動せずに削除されていま�
     ) {
       titleReg = /<(?:div|h1) id="threadtitle"[^<>]*>(.*)\r?\n?<\/(?:div|h1)>/;
       reg =
-        /<button [^<>]*class="postid"[^<>]*>\d+<\/button><span class="postusername"[^<>]*>(?:<meta [^<>]*>)*<b[^<>]*>(?:<a [^<>]*href="(?:mailto:|\/cdn-cgi\/l\/email-protection#)([^<>"]*)">|<font [^<>]*>)?(.*?)(?:<\/(?:a|font)>)?<\/b><\/span>(?:<span style=".*">.*<\/span>)?<\/div><span class="post-meta">(.*)<\/span>(?:<details [^<>]*class="post-replies"[^<>]*>[\s\S]*?<\/details>)?<\/div><div class="post-content"[^<>]*> ?(.*)/;
+        /<button [^<>]*class="postid"[^<>]*>\d+<\/button>\s*<span class="postusername"[^<>]*>(?:<(?:meta|link) [^<>]*>)*<b[^<>]*>(?:<a [^<>]*href="(?:mailto:|\/cdn-cgi\/l\/email-protection#)([^<>"]*)">|<font [^<>]*>)?(.*)(?:<\/(?:a|font)>)?<\/b>(?:<\/(?:a|font)>)?<\/span>(?:<span style=".*">.*<\/span>)?<\/div>\s*<span class="post-meta">(.*?)<\/span>(?:<details [^<>]*class="post-replies"[^<>]*>[\s\S]*?<\/details>)?(<span class="be [^<>]*>.*?<\/span>)?<\/div><div class="post-content"[^<>]*> ?(.*)/;
       separator = "</div></div>";
     } else if (text.match(/<footer[^<>]*><br>read\.cgi ver 0(7|8)/)) {
       titleReg = /<(?:div|h1) id="threadtitle">(.*)\n?<\/(?:div|h1)>/;
@@ -550,11 +551,14 @@ URLが間違っているか過去ログに移動せずに削除されていま�
         gotTitle = true;
       }
       if (regRes) {
+        const hasBeGroup = regRes.length > 5;
         thread.res.push({
           name: regRes[2],
           mail: decodeCloudflareEmail(regRes[1] || ""),
-          message: regRes[4],
-          other: regRes[3],
+          message: hasBeGroup ? regRes[5] : regRes[4],
+          other: hasBeGroup
+            ? regRes[3] + (regRes[4] ? ` ${regRes[4]}` : "")
+            : regRes[3],
         });
       }
     }
@@ -563,7 +567,10 @@ URLが間違っているか過去ログに移動せずに削除されていま�
       thread.expired = true;
     }
 
-    if (thread.res.length > 0 && thread.res.length > numberOfBroken) {
+    if (
+      (thread.res.length > 0 && thread.res.length > numberOfBroken) ||
+      (resLength != null && gotTitle)
+    ) {
       return thread;
     }
     return null;

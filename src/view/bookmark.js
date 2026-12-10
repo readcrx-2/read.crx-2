@@ -47,13 +47,31 @@ app.boot("/view/bookmark.html", ["Board"], function (Board) {
 
   new app.view.TabContentView($view);
 
-  const trUpdatedObserver = new MutationObserver(function (records) {
-    for (let { target: $record } of records) {
-      if ($record.matches("tr.updated")) {
-        $record.parent().addLast($record);
+  let sortUpdateTimerId = null;
+  const scheduleSortUpdate = function () {
+    if ($view.hasClass("loading")) {
+      return;
+    }
+    if (sortUpdateTimerId !== null) {
+      clearTimeout(sortUpdateTimerId);
+    }
+    sortUpdateTimerId = setTimeout(function () {
+      sortUpdateTimerId = null;
+      if (!$view.hasClass("loading")) {
+        tableSorter.update();
       }
+    }, 500);
+  };
+
+  app.message.on("bookmark_updated", function ({ type, bookmark }) {
+    if (
+      bookmark.type === "thread" &&
+      (type === "added" || type === "title" || type === "res_count")
+    ) {
+      scheduleSortUpdate();
     }
   });
+  app.message.on("read_state_updated", scheduleSortUpdate);
 
   //リロード時処理
   $view.on("request_reload", function (param) {
@@ -75,12 +93,6 @@ app.boot("/view/bookmark.html", ["Board"], function (Board) {
     const $loadingOverlay = $view.C("loading_overlay")[0];
 
     $reloadButton.addClass("disabled");
-
-    trUpdatedObserver.observe($view.T("tbody")[0], {
-      subtree: true,
-      attributes: true,
-      attributeFilter: ["class"],
-    });
 
     // TODO: Collection Normalization Proposalで書くとよりよく
     // ES2019 Stage 2(2019/02/05現在)
@@ -133,11 +145,7 @@ app.boot("/view/bookmark.html", ["Board"], function (Board) {
         //ソート後にブックマークが更新されてしまう場合に備えて、少し待つ
         (async function () {
           await app.wait(500);
-          tableSorter.clearSortClass();
-          for (let tr of $view.$$("tr:not(.updated)")) {
-            tr.parent().addLast(tr);
-          }
-          trUpdatedObserver.disconnect();
+          tableSorter.update();
           $view.removeClass("loading");
           if (app.config.isOn("auto_bookmark_notify") && auto) {
             notify();

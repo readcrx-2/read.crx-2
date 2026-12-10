@@ -221,7 +221,7 @@ export default class Thread {
 
         //したらば/まちBBS最新レス削除対策
         ({ status, cachedInfo } = await getCachedInfo);
-        if (status === "sucess") {
+        if (status === "success") {
           while (thread.res.length < cachedInfo.resCount) {
             thread.res.push({
               name: "あぼーん",

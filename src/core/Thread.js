@@ -521,7 +521,10 @@ URLが間違っているか過去ログに移動せずに削除されていま�
         /<span class="postid">\d+<\/span><span class="postusername"><b>(?:<a [^<>]*href="(?:mailto:|\/cdn-cgi\/l\/email-protection#)([^<>"]*)">|<font [^<>]*>)?(.*?)(?:<\/(?:a|font)>)?<\/b><\/span>(?:<span style=".*">.*<\/span>)?<\/div>(?:<span style=".*">)?<span class="date">(.*)<\/span><\/div><div class="post-content"> ?(.*)/;
       separator = "</div></div>";
     } else if (
-      text.match(/<footer[^<>]*><br>read\.cgi ver 07\.([8-9]|\d{2,})/)
+      text.match(
+        /<footer[^<>]*><br>read\.cgi ver (?:07\.([8-9]|\d{2,})|0[89]|\d{2,})/,
+      ) &&
+      !/<article[^<>]*><details[^<>]*>/.test(text)
     ) {
       titleReg = /<(?:div|h1) id="threadtitle"[^<>]*>(.*)\r?\n?<\/(?:div|h1)>/;
       reg =

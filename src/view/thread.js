@@ -1496,7 +1496,8 @@ app.viewThread._draw = async function (
     const $messageBar = $view.C("message_bar")[0];
     if (error) {
       $messageBar.addClass("error");
-      $messageBar.innerHTML = thread.message;
+      const doc = new DOMParser().parseFromString(thread.message, "text/html");
+      $messageBar.replaceChildren(...doc.body.childNodes);
     } else {
       $messageBar.removeClass("error");
       $messageBar.removeChildren();

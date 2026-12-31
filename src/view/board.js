@@ -129,7 +129,8 @@ app.boot("/view/board.html", ["Board"], function (Board) {
       const $messageBar = $view.C("message_bar")[0];
       if (status === "error") {
         $messageBar.addClass("error");
-        $messageBar.innerHTML = message;
+        const doc = new DOMParser().parseFromString(message, "text/html");
+        $messageBar.replaceChildren(...doc.body.childNodes);
       } else {
         $messageBar.removeClass("error");
         $messageBar.removeChildren();

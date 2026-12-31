@@ -1,19 +1,23 @@
 let Dialog;
-const templateConfirm = ({
+const createConfirmDialog = ({
   message,
   labelOk = "はい",
   labelNo = "いいえ",
-}) => `\
-<div class="dialog_spacer"></div>
-<div class="dialog_body">
-<div class="dialog_message">${message}</div>
-<div class="dialog_bottom">
-  <button class="dialog_ok">${labelOk}</button>
-  <button class="dialog_no">${labelNo}</button>
-</div>
-</div>
-<div class="dialog_spacer"></div>\
-`;
+}) => {
+  const $spacerTop = $__("div").addClass("dialog_spacer");
+  const $body = $__("div").addClass("dialog_body");
+  const $message = $__("div").addClass("dialog_message");
+  $message.textContent = message;
+  const $bottom = $__("div").addClass("dialog_bottom");
+  const $ok = $__("button").addClass("dialog_ok");
+  $ok.textContent = labelOk;
+  const $no = $__("button").addClass("dialog_no");
+  $no.textContent = labelNo;
+  $bottom.addLast($ok, $no);
+  $body.addLast($message, $bottom);
+  const $spacerBottom = $__("div").addClass("dialog_spacer");
+  return [$spacerTop, $body, $spacerBottom];
+};
 
 export default (Dialog = (method, prop) =>
   new Promise(function (resolve, reject) {
@@ -21,7 +25,7 @@ export default (Dialog = (method, prop) =>
     if (method === "confirm") {
       const $dialog = $__("div");
       $dialog.setClass("dialog dialog_confirm dialog_overlay");
-      $dialog.innerHTML = templateConfirm(prop);
+      $dialog.addLast(...createConfirmDialog(prop));
       $dialog.C("dialog_ok")[0].on("click", function () {
         $dialog.remove();
         return resolve(true);

@@ -115,7 +115,7 @@
       "extension_ids": []
     }
   ],
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "read.crx2@read.crx",
       "strict_min_version": "103.0",

@@ -18,7 +18,7 @@ const manifest = function (browser) {
         (v) => !["webRequest", "webRequestBlocking"].includes(v),
       );
       delete tmpManifest.background.scripts;
-      delete tmpManifest.applications;
+      delete tmpManifest.browser_specific_settings;
     } else if (browser === "firefox") {
       tmpManifest.manifest_version = 2;
       delete tmpManifest.update_url;

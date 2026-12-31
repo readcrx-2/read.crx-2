@@ -1,6 +1,8 @@
 let ThreadContent;
 import MediaContainer from "./MediaContainer.js";
 
+const domParser = new DOMParser();
+
 /**
 @class ThreadContent
 @constructor
@@ -895,44 +897,54 @@ export default (ThreadContent = (function () {
         ) {
           $name.addClass("name_anchor");
         }
-        $name.innerHTML = res.name
-          .replace(/<\/?a[^>]*>/g, "")
-          .replace(
-            /<(?!\/?(?:b|small|font(?: color="?[#a-zA-Z0-9]+"?)?)>)/g,
-            "&lt;",
-          )
-          .replace(/<\/b>\(([^<>]+? [^<>]+?)\)<b>$/, ($0, $1) => {
-            res.slip = $1;
-            if (resNum === 1) {
-              this._existSlipAtFirstRes = true;
-            }
+        $name.replaceChildren(
+          ...domParser.parseFromString(
+            res.name
+              .replace(/<\/?a[^>]*>/g, "")
+              .replace(
+                /<(?!\/?(?:b|small|font(?: color="?[#a-zA-Z0-9]+"?)?)>)/g,
+                "&lt;",
+              )
+              .replace(/<\/b>\(([^<>]+? [^<>]+?)\)<b>$/, ($0, $1) => {
+                res.slip = $1;
+                if (resNum === 1) {
+                  this._existSlipAtFirstRes = true;
+                }
 
-            if (!this.slipIndex.has($1)) {
-              this.slipIndex.set($1, new Set());
-            }
-            this.slipIndex.get($1).add(resNum);
-            return "";
-          })
-          .replace(/<\/b> ?(◆[^<>]+?) ?<b>/, ($0, $1) => {
-            res.trip = $1;
+                if (!this.slipIndex.has($1)) {
+                  this.slipIndex.set($1, new Set());
+                }
+                this.slipIndex.get($1).add(resNum);
+                return "";
+              })
+              .replace(/<\/b> ?(◆[^<>]+?) ?<b>/, ($0, $1) => {
+                res.trip = $1;
 
-            if (!this.tripIndex.has($1)) {
-              this.tripIndex.set($1, new Set());
-            }
-            this.tripIndex.get($1).add(resNum);
+                if (!this.tripIndex.has($1)) {
+                  this.tripIndex.set($1, new Set());
+                }
+                this.tripIndex.get($1).add(resNum);
 
-            return `<span class="trip">${$1}</span>`;
-          })
-          .replace(/<\/b>(.*?)<b>/g, '<span class="ob">$1</span>')
-          .replace(
-            /&lt;span[^>]*?>(.*?)&lt;\/span>/g,
-            '<span class="ob">$1</span>',
-          );
+                return `<span class="trip">${$1}</span>`;
+              })
+              .replace(/<\/b>(.*?)<b>/g, '<span class="ob">$1</span>')
+              .replace(
+                /&lt;span[^>]*?>(.*?)&lt;\/span>/g,
+                '<span class="ob">$1</span>',
+              ),
+            "text/html",
+          ).body.childNodes,
+        );
         $header.addLast($name);
 
         //.mail
         const $mail = $__("span").addClass("mail");
-        $mail.innerHTML = res.mail.replace(/<.*?(?:>|$)/g, "");
+        $mail.replaceChildren(
+          ...domParser.parseFromString(
+            res.mail.replace(/<.*?(?:>|$)/g, ""),
+            "text/html",
+          ).body.childNodes,
+        );
         $header.addLast($mail);
 
         //.other
@@ -998,7 +1010,9 @@ export default (ThreadContent = (function () {
         if (res.slip != null && res.id == null) {
           tmp += `<span class="slip">SLIP:${res.slip}</span>`;
         }
-        $other.innerHTML = tmp;
+        $other.replaceChildren(
+          ...domParser.parseFromString(tmp, "text/html").body.childNodes,
+        );
         $header.addLast($other);
         $article.addLast($header);
 
@@ -1142,7 +1156,9 @@ export default (ThreadContent = (function () {
         if (color != null) {
           $message.style.color = `#${color}`;
         }
-        $message.innerHTML = tmp;
+        $message.replaceChildren(
+          ...domParser.parseFromString(tmp, "text/html").body.childNodes,
+        );
         $article.addLast($message);
 
         if (res.class.length > 0) {

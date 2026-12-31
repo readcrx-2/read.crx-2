@@ -115,11 +115,17 @@
       "extension_ids": []
     }
   ],
-  "applications": {
+  "browser_specific_settings": {
     "gecko": {
       "id": "read.crx2@read.crx",
-      "strict_min_version": "103.0",
-      "update_url": "https://readcrx-2.github.io/read.crx-2/updates_firefox.json"
+      "strict_min_version": "140.0",
+      "update_url": "https://readcrx-2.github.io/read.crx-2/updates_firefox.json",
+      "data_collection_permissions": {
+        "required": ["none"]
+      }
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }

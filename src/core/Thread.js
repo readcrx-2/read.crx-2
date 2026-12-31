@@ -526,7 +526,8 @@ URLが間違っているか過去ログに移動せずに削除されていま�
       ) &&
       !/<article[^<>]*><details[^<>]*>/.test(text)
     ) {
-      titleReg = /<(?:div|h1) id="threadtitle"[^<>]*>(.*)\r?\n?<\/(?:div|h1)>/;
+      titleReg =
+        /<(?:div|h1) id="threadtitle"[^<>]*>(.*?)(?:\r?\n?<sup[^<>]*>.*?<\/sup>)*\r?\n?<\/(?:div|h1)>/;
       reg =
         /<button [^<>]*class="postid"[^<>]*>\d+<\/button>\s*<span class="postusername"[^<>]*>(?:<(?:meta|link) [^<>]*>)*<b[^<>]*>(?:<a [^<>]*href="(?:mailto:|\/cdn-cgi\/l\/email-protection#)([^<>"]*)">|<font [^<>]*>)?(.*)(?:<\/(?:a|font)>)?<\/b>(?:<\/(?:a|font)>)?<\/span>(?:<span style=".*">.*<\/span>)?<\/div>\s*<span class="post-meta">(.*?)<\/span>(?:<details [^<>]*class="post-replies"[^<>]*>[\s\S]*?<\/details>)?(<span class="be [^<>]*>.*?<\/span>)?<\/div><div class="post-content"[^<>]*> ?(.*)/;
       separator = "</div></div>";
@@ -555,13 +556,19 @@ URLが間違っているか過去ログに移動せずに削除されていま�
       }
       if (regRes) {
         const hasBeGroup = regRes.length > 5;
+        let other = hasBeGroup
+          ? regRes[3] + (regRes[4] ? ` ${regRes[4]}` : "")
+          : regRes[3];
+        if (hasBeGroup) {
+          other = other
+            .replace(/<span class="uid-count"[^<>]*>.*?<\/span>/g, "")
+            .replace(/<a class="post-stock"[^<>]*>.*?<\/a>/g, "");
+        }
         thread.res.push({
           name: regRes[2],
           mail: decodeCloudflareEmail(regRes[1] || ""),
           message: hasBeGroup ? regRes[5] : regRes[4],
-          other: hasBeGroup
-            ? regRes[3] + (regRes[4] ? ` ${regRes[4]}` : "")
-            : regRes[3],
+          other,
         });
       }
     }

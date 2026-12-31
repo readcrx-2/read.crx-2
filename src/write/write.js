@@ -137,52 +137,54 @@ export default (Write = (function () {
     async _setHeaderModifierWebRequest() {}
 
     async _setHeaderModifierDeclarativeNetRequest() {
-      const { id } = await browser.tabs.getCurrent();
-      const formData = this._getFormData();
-      browser.declarativeNetRequest.getSessionRules((rules) => {
-        const oldRule = rules.find(
-          (rule) => rule.condition?.urlFilter === formData?.action,
-        );
+      if ("&[BROWSER]" === "chrome") {
+        const { id } = await browser.tabs.getCurrent();
+        const formData = this._getFormData();
+        browser.declarativeNetRequest.getSessionRules((rules) => {
+          const oldRule = rules.find(
+            (rule) => rule.condition?.urlFilter === formData?.action,
+          );
 
-        const rule = {
-          id: oldRule ? oldRule.id : rules.length + 1,
-          priority: 1,
-          action: {
-            type: "modifyHeaders",
-            requestHeaders: [
-              {
-                header: "Origin",
-                operation: "set",
-                value: this.url.origin,
-              },
-              {
-                header: "Referer",
-                operation: "set",
-                value: this.url.href,
-              },
-            ],
-          },
-          condition: {
-            tabIds: [id],
-            urlFilter: formData?.action,
-            requestMethods: ["post"],
-            resourceTypes: ["sub_frame"],
-          },
-        };
-        const ua = app.config.get("useragent").trim();
-        if (ua.length) {
-          rule.action.requestHeaders.push({
-            header: "User-Agent",
-            operation: "set",
-            value: ua,
+          const rule = {
+            id: oldRule ? oldRule.id : rules.length + 1,
+            priority: 1,
+            action: {
+              type: "modifyHeaders",
+              requestHeaders: [
+                {
+                  header: "Origin",
+                  operation: "set",
+                  value: this.url.origin,
+                },
+                {
+                  header: "Referer",
+                  operation: "set",
+                  value: this.url.href,
+                },
+              ],
+            },
+            condition: {
+              tabIds: [id],
+              urlFilter: formData?.action,
+              requestMethods: ["post"],
+              resourceTypes: ["sub_frame"],
+            },
+          };
+          const ua = app.config.get("useragent").trim();
+          if (ua.length) {
+            rule.action.requestHeaders.push({
+              header: "User-Agent",
+              operation: "set",
+              value: ua,
+            });
+          }
+
+          browser.declarativeNetRequest.updateSessionRules({
+            addRules: [rule],
+            removeRuleIds: oldRule ? [oldRule.id] : [],
           });
-        }
-
-        browser.declarativeNetRequest.updateSessionRules({
-          addRules: [rule],
-          removeRuleIds: oldRule ? [oldRule.id] : [],
         });
-      });
+      }
     }
 
     async _setHeaderModifier() {

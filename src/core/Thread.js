@@ -527,7 +527,7 @@ URLが間違っているか過去ログに移動せずに削除されていま�
       !/<article[^<>]*><details[^<>]*>/.test(text)
     ) {
       titleReg =
-        /<(?:div|h1) id="threadtitle"[^<>]*>(.*?)(?:\r?\n?<sup[^<>]*>.*?<\/sup>)*\r?\n?<\/(?:div|h1)>/;
+        /<(?:div|h1) id="threadtitle"[^<>]*>(.*?)(?:\r?\n?\s*<(?:sup|span)[^<>]*>.*?<\/(?:sup|span)>)*\r?\n?<\/(?:div|h1)>/;
       reg =
         /<button [^<>]*class="postid"[^<>]*>\d+<\/button>\s*<span class="postusername"[^<>]*>(?:<(?:meta|link) [^<>]*>)*<b[^<>]*>(?:<a [^<>]*href="(?:mailto:|\/cdn-cgi\/l\/email-protection#)([^<>"]*)">|<font [^<>]*>)?(.*)(?:<\/(?:a|font)>)?<\/b>(?:<\/(?:a|font)>)?<\/span>(?:<span style=".*">.*<\/span>)?<\/div>\s*<span class="post-meta">(.*?)<\/span>(?:<details [^<>]*class="post-replies"[^<>]*>[\s\S]*?<\/details>)?(<span class="be [^<>]*>.*?<\/span>)?<\/div><div class="post-content"[^<>]*> ?(.*)/;
       separator = "</div></div>";

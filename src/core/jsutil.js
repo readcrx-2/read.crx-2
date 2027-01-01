@@ -143,7 +143,7 @@ export var chServerMoveDetect = async function (oldBoardUrl, html) {
 };
 
 //文字参照をデコード
-const $span = $__("span");
+const domParser = new DOMParser();
 export var decodeCharReference = (str) =>
   str.replace(
     /&(?:#(\d+)|#x([\dA-Fa-f]+)|([\da-zA-Z]+));/g,
@@ -158,8 +158,7 @@ export var decodeCharReference = (str) =>
       }
       //文字実体参照
       if ($3 != null) {
-        $span.innerHTML = $0;
-        return $span.textContent;
+        return domParser.parseFromString($0, "text/html").body.textContent;
       }
       return $0;
     },

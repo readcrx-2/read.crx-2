@@ -197,7 +197,7 @@ export default class BrowserBookmarkEntryList extends SyncableEntryList {
     let watching = true;
 
     // Firefoxではbookmarks.onImportBegan/Endedは実装されていない
-    if (browser.bookmarks.onImportBegan !== void 0) {
+    if (("&[BROWSER]" as string) === "chrome") {
       browser.bookmarks.onImportBegan.addListener(() => {
         watching = false;
       });

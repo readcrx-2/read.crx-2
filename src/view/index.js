@@ -623,7 +623,8 @@ app.main = function () {
       $div.style.backgroundColor = background_color;
       const $div2 = $__("div");
       if (html != null) {
-        $div2.innerHTML = html;
+        const doc = new DOMParser().parseFromString(html, "text/html");
+        $div2.replaceChildren(...doc.body.childNodes);
       } else {
         $div2.textContent = text;
       }
